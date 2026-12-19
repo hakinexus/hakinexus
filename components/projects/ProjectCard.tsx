@@ -17,7 +17,7 @@ export function ProjectCard({
   const [imgError, setImgError] = useState(false);
 
   return (
-    <SpotlightCard className="group flex flex-col border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-card)] overflow-hidden hover:border-[var(--border-active)] transition-all duration-200">
+    <SpotlightCard className="group flex flex-col border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-card)] overflow-hidden hover:border-[var(--border-active)] hover:-translate-y-0.5 transition-all duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]">
       {/* Minimalist 16:10 visual frame */}
       <Link
         href={`/projects/${repo.slug}`}
@@ -34,8 +34,14 @@ export function ProjectCard({
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.024]"
           />
         ) : (
-          <div className="draft-grid h-full w-full flex flex-col items-start justify-between p-6 bg-[var(--bg-subtle)] relative">
-            <div className="w-full flex items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-muted)]">
+          <div className="draft-grid h-full w-full flex flex-col items-start justify-between p-6 bg-[var(--bg-subtle)] relative overflow-hidden">
+            {/* Whisper-soft bespoke corner wash tinted by primary language */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full opacity-[0.14] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.22]"
+              style={{ backgroundColor: repo.languageColor }}
+            />
+            <div className="relative z-10 w-full flex items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-2">
                 <span
                   className="h-[7px] w-[7px] rounded-full shrink-0"
@@ -47,7 +53,7 @@ export function ProjectCard({
               <span className="tabular">{repo.license}</span>
             </div>
 
-            <div className="w-full flex items-end justify-between gap-4">
+            <div className="relative z-10 w-full flex items-end justify-between gap-4">
               <span className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.038em] text-[var(--text-primary)] leading-none truncate">
                 {repo.name}
               </span>

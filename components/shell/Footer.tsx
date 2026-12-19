@@ -20,7 +20,7 @@ export function Footer({
   links: { github: string; instagram: string; email: string };
 }) {
   return (
-    <footer className="mt-24 border-t border-[var(--border-subtle)]">
+    <footer className="mt-24 border-t border-[var(--border-subtle)] bg-[var(--bg-footer)]">
       <div className="mx-auto max-w-[1180px] px-4 sm:px-6 py-10 sm:py-12">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex flex-col gap-2">

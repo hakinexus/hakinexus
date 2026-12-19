@@ -242,7 +242,7 @@ export function ContributionNexus({
         <div
           role="group"
           aria-label="Grid perspective"
-          className="inline-flex items-center self-start md:self-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+          className="inline-flex items-center self-start md:self-auto rounded-full border border-[var(--border-subtle)] bg-[var(--bg-switch-track)] p-1"
         >
           {(
             [
@@ -260,7 +260,7 @@ export function ContributionNexus({
                   setPerspective(id);
                 }}
                 aria-pressed={active}
-                className={`relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -270,7 +270,7 @@ export function ContributionNexus({
                   <motion.span
                     layoutId="nexus-mode"
                     transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.75 }}
-                    className="absolute inset-0 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-active)]"
+                    className="absolute inset-0 rounded-full bg-[var(--bg-header-pill)] border border-[var(--border-subtle)] shadow-[var(--shadow-thumb)]"
                   />
                 )}
                 <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={1.5} />

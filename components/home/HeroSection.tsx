@@ -65,9 +65,9 @@ export function HeroSection({ profile }: { profile: ProfileSummary }) {
             className="lg:col-span-7 flex flex-col justify-between items-start"
           >
             <div>
-              {/* Quiet live push metadata line */}
+              {/* Quiet live push status capsule */}
               {profile.dataSource === 'github-live' && (
-                <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[12px] text-[var(--text-secondary)]">
+                <div className="mb-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[11.5px] text-[var(--text-secondary)]">
                   <span
                     className="h-[6px] w-[6px] rounded-full bg-[var(--accent-live)] shrink-0"
                     aria-hidden="true"
@@ -78,7 +78,7 @@ export function HeroSection({ profile }: { profile: ProfileSummary }) {
                   <span className="text-[var(--text-muted)]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[var(--text-primary)] truncate">{profile.lastPushRepo}</span>
+                  <span className="text-[var(--text-primary)] font-medium truncate">{profile.lastPushRepo}</span>
                 </div>
               )}
 
@@ -136,10 +136,10 @@ export function HeroSection({ profile }: { profile: ProfileSummary }) {
             initial={{ y: 10 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.4, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-6 sm:p-7 flex flex-col justify-between gap-6"
+            className="lg:col-span-5 rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--border-active)] transition-colors duration-200"
           >
             <div className="flex items-start gap-4">
-              <div className="group relative h-16 w-16 rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shrink-0">
+              <div className="group relative h-16 w-16 rounded-2xl overflow-hidden border border-[var(--border-active)] bg-[var(--bg-elevated)] shadow-[var(--shadow-thumb)] shrink-0">
                 {profile.avatarUrl && !imgError ? (
                   <Image
                     src={profile.avatarUrl}

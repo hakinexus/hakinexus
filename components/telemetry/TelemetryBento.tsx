@@ -171,17 +171,21 @@ export function TelemetryBento({
                 >
                   <div className="w-full flex-1 flex items-end">
                     <div
-                      className={`w-full rounded-t-[3px] rounded-b-[1px] transition-colors duration-150 ${
+                      className={`w-full rounded-t-[4px] rounded-b-[2px] transition-all duration-150 ${
                         isHovered
-                          ? 'bg-[var(--accent-live)]'
+                          ? 'bg-[var(--text-primary)]'
                           : isPeak
-                            ? 'bg-[var(--text-primary)]'
+                            ? 'bg-[var(--accent-live)]'
                             : 'bg-[var(--border-active)] group-hover:bg-[var(--text-secondary)]'
                       }`}
                       style={{ height: `${heightPct}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                  <span
+                    className={`font-mono text-[10.5px] transition-colors ${
+                      isPeak || isHovered ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
                     {item.short[0]}
                   </span>
                 </button>

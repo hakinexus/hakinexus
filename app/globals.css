@@ -20,38 +20,41 @@
   --color-tag-del: var(--tag-del);
 }
 
-/* Paired Light Mode: Alabaster Paper — airy, tactile, museum-grade */
+/* Paired Light Mode: Warm Alabaster Paper — crisp 4-tier architectural elevation */
 :root {
   color-scheme: light;
-  --bg-canvas: #f5f5f3;
+  --bg-canvas: #ecece7;
   --bg-surface: #ffffff;
-  --bg-elevated: #f0f0ed;
-  --bg-subtle: #ededeb;
-  --bg-nav-active: #eef2f1;
-  --bg-switch-track: #ecece9;
+  --bg-elevated: #f3f3ef;
+  --bg-subtle: #f4f4f0;
+  --bg-nav-active: #e7efed;
+  --bg-switch-track: #e5e5df;
   --bg-switch-thumb: #ffffff;
-  --border-subtle: rgba(12, 13, 15, 0.075);
-  --border-active: rgba(12, 13, 15, 0.16);
-  --text-primary: #0b0c0e;
-  --text-secondary: #43474f;
-  --text-muted: #656a74;
-  --accent-live: #0d9488;
+  --border-subtle: rgba(14, 16, 18, 0.085);
+  --border-active: rgba(14, 16, 18, 0.18);
+  --border-header: rgba(14, 16, 18, 0.13);
+  --text-primary: #0b0d0f;
+  --text-secondary: #3f444d;
+  --text-muted: #5a606b;
+  --accent-live: #0b8a7d;
+  --accent-soft: rgba(11, 138, 125, 0.09);
+  --accent-border: rgba(11, 138, 125, 0.24);
   --tag-feat: #047857;
   --tag-fix: #b45309;
   --tag-perf: #1d4ed8;
   --tag-del: #b91c1c;
 
-  /* Contribution Grid Scale — Serene Botanical Teal/Emerald */
-  --grid-0: #eaeae6;
-  --grid-0-border: rgba(12, 13, 15, 0.055);
-  --grid-1: #99e2d8;
-  --grid-2: #4ac4b4;
-  --grid-3: #149486;
-  --grid-4: #0b645c;
+  /* Contribution Grid Scale — Serene Botanical Jade/Teal */
+  --grid-0: #e7e7e2;
+  --grid-0-border: rgba(14, 16, 18, 0.06);
+  --grid-1: #9be3d8;
+  --grid-2: #48c2b1;
+  --grid-3: #109081;
+  --grid-4: #095f56;
 
   /* Isometric 3D side shades */
-  --grid-0-side-a: #dcddd8;
-  --grid-0-side-b: #d0d1cc;
+  --grid-0-side-a: #d8d8d2;
+  --grid-0-side-b: #cbcbc4;
   --grid-1-side-a: #78ccc0;
   --grid-1-side-b: #5eb9ad;
   --grid-2-side-a: #33a899;
@@ -61,46 +64,67 @@
   --grid-4-side-a: #084d47;
   --grid-4-side-b: #053a36;
 
-  --spotlight: rgba(12, 13, 15, 0.055);
-  --overlay-scrim: rgba(15, 18, 22, 0.24);
-  --bg-header: rgba(255, 255, 255, 0.84);
-  --bg-header-scrolled: rgba(255, 255, 255, 0.94);
-  --bg-popover: rgba(255, 255, 255, 0.97);
-  --bg-hover-subtle: rgba(12, 13, 15, 0.032);
-  --bg-diff-panel: rgba(244, 244, 241, 0.78);
-  --bg-plane-3d: rgba(248, 248, 246, 0.9);
-  --shadow-header: 0 8px 30px -12px rgba(12, 13, 15, 0.1), 0 1px 2px rgba(12, 13, 15, 0.04);
-  --shadow-popover: 0 28px 70px -16px rgba(12, 13, 15, 0.2), 0 2px 8px rgba(12, 13, 15, 0.06);
-  --shadow-card: 0 2px 10px -4px rgba(12, 13, 15, 0.06), 0 1px 2px rgba(12, 13, 15, 0.03);
-  --shadow-thumb: 0 2px 8px rgba(12, 13, 15, 0.12), 0 1px 1px rgba(12, 13, 15, 0.06);
-  --hero-glow: rgba(13, 148, 136, 0.075);
-  --grid-draft: rgba(12, 13, 15, 0.03);
-  --grain-opacity: 0.012;
+  --spotlight: rgba(11, 138, 125, 0.08);
+  --overlay-scrim: rgba(15, 18, 22, 0.28);
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-header-scrolled: rgba(255, 255, 255, 0.96);
+  --bg-header-pill: #ffffff;
+  --bg-header-fade: rgba(236, 236, 231, 0.9);
+  --bg-popover: #ffffff;
+  --bg-hover-subtle: rgba(14, 16, 18, 0.036);
+  --bg-diff-panel: rgba(242, 242, 238, 0.85);
+  --bg-plane-3d: rgba(246, 246, 242, 0.92);
+  --bg-footer: rgba(255, 255, 255, 0.56);
+  --shadow-header:
+    0 16px 38px -12px rgba(14, 16, 18, 0.16),
+    0 4px 12px -4px rgba(14, 16, 18, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-header-scrolled:
+    0 20px 44px -12px rgba(14, 16, 18, 0.2),
+    0 6px 16px -4px rgba(14, 16, 18, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-popover:
+    0 30px 72px -16px rgba(14, 16, 18, 0.24),
+    0 6px 18px -4px rgba(14, 16, 18, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-card:
+    0 1px 2px rgba(14, 16, 18, 0.035),
+    0 8px 24px -12px rgba(14, 16, 18, 0.075);
+  --shadow-thumb:
+    0 2px 6px rgba(14, 16, 18, 0.13),
+    0 1px 1px rgba(14, 16, 18, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --hero-glow: rgba(11, 138, 125, 0.09);
+  --grid-draft: rgba(14, 16, 18, 0.036);
+  --grain-opacity: 0.014;
 }
 
-/* Primary Palette: Matte Obsidian — deep titanium zinc with specular top rim */
+/* Primary Palette: Titanium Obsidian — deep layered matte hardware */
 .dark {
   color-scheme: dark;
-  --bg-canvas: #09090b;
-  --bg-surface: #111114;
-  --bg-elevated: #18181c;
-  --bg-subtle: #141418;
-  --bg-nav-active: rgba(255, 255, 255, 0.075);
-  --bg-switch-track: #18181c;
-  --bg-switch-thumb: #27272d;
+  --bg-canvas: #070709;
+  --bg-surface: #111116;
+  --bg-elevated: #17171e;
+  --bg-subtle: #14141a;
+  --bg-nav-active: rgba(255, 255, 255, 0.085);
+  --bg-switch-track: #0d0d12;
+  --bg-switch-thumb: #2b2b34;
   --border-subtle: rgba(255, 255, 255, 0.075);
-  --border-active: rgba(255, 255, 255, 0.17);
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1aa;
-  --text-muted: #767680;
+  --border-active: rgba(255, 255, 255, 0.18);
+  --border-header: rgba(255, 255, 255, 0.15);
+  --text-primary: #f6f6f8;
+  --text-secondary: #a8a8b3;
+  --text-muted: #80808c;
   --accent-live: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.11);
+  --accent-border: rgba(16, 185, 129, 0.28);
   --tag-feat: #34d399;
   --tag-fix: #e4a853;
   --tag-perf: #7bafd4;
   --tag-del: #d47a7a;
 
   /* Contribution Grid Scale — Restrained Architectural Emerald */
-  --grid-0: #16161a;
+  --grid-0: #16161c;
   --grid-0-border: rgba(255, 255, 255, 0.045);
   --grid-1: #0d3b2e;
   --grid-2: #0f6b4f;
@@ -108,8 +132,8 @@
   --grid-4: #4ade9b;
 
   /* Isometric 3D side shades */
-  --grid-0-side-a: #111115;
-  --grid-0-side-b: #0d0d10;
+  --grid-0-side-a: #111116;
+  --grid-0-side-b: #0c0c10;
   --grid-1-side-a: #092c22;
   --grid-1-side-b: #061f18;
   --grid-2-side-a: #0b513b;
@@ -119,21 +143,38 @@
   --grid-4-side-a: #2ca872;
   --grid-4-side-b: #1e7a52;
 
-  --spotlight: rgba(255, 255, 255, 0.09);
-  --overlay-scrim: rgba(0, 0, 0, 0.62);
-  --bg-header: rgba(17, 17, 20, 0.8);
-  --bg-header-scrolled: rgba(17, 17, 20, 0.92);
-  --bg-popover: rgba(19, 19, 23, 0.97);
-  --bg-hover-subtle: rgba(255, 255, 255, 0.04);
-  --bg-diff-panel: rgba(9, 9, 11, 0.66);
-  --bg-plane-3d: rgba(11, 11, 14, 0.82);
-  --shadow-header: 0 12px 38px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-popover: 0 32px 84px -16px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.6);
-  --shadow-thumb: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --hero-glow: rgba(16, 185, 129, 0.065);
-  --grid-draft: rgba(255, 255, 255, 0.025);
-  --grain-opacity: 0.016;
+  --spotlight: rgba(16, 185, 129, 0.11);
+  --overlay-scrim: rgba(0, 0, 0, 0.66);
+  --bg-header: rgba(24, 24, 31, 0.88);
+  --bg-header-scrolled: rgba(26, 26, 34, 0.96);
+  --bg-header-pill: #2a2a34;
+  --bg-header-fade: rgba(7, 7, 9, 0.9);
+  --bg-popover: #1a1a22;
+  --bg-hover-subtle: rgba(255, 255, 255, 0.045);
+  --bg-diff-panel: rgba(9, 9, 12, 0.72);
+  --bg-plane-3d: rgba(11, 11, 15, 0.85);
+  --bg-footer: rgba(17, 17, 22, 0.65);
+  --shadow-header:
+    0 18px 46px -10px rgba(0, 0, 0, 0.88),
+    0 6px 18px -4px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --shadow-header-scrolled:
+    0 22px 54px -10px rgba(0, 0, 0, 0.94),
+    0 8px 22px -4px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-popover:
+    0 34px 86px -16px rgba(0, 0, 0, 0.94),
+    0 8px 22px -4px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  --shadow-thumb:
+    0 2px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --hero-glow: rgba(16, 185, 129, 0.085);
+  --grid-draft: rgba(255, 255, 255, 0.028);
+  --grain-opacity: 0.017;
 }
 
 @layer base {
@@ -177,13 +218,28 @@
   background-size: 180px 180px;
 }
 
+/* Subtle top-edge fade behind the floating capsule header so scrolled content sits cleanly underneath */
+.header-scrim {
+  background: linear-gradient(
+    to bottom,
+    var(--bg-header-fade) 0%,
+    transparent 100%
+  );
+}
+
 /* Subtle overhead atmospheric wash for hero framing */
 .hero-atmosphere {
-  background-image: radial-gradient(
-    ellipse 68% 58% at 50% -10%,
-    var(--hero-glow),
-    transparent 74%
-  );
+  background-image:
+    radial-gradient(
+      ellipse 72% 60% at 50% -12%,
+      var(--hero-glow),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 45% 40% at 85% 15%,
+      var(--hero-glow),
+      transparent 75%
+    );
 }
 
 /* Subtle architectural drafting grid for image-less repo previews */

@@ -102,7 +102,7 @@ function MenuMorphButton({
       onClick={onClick}
       aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
       aria-expanded={open}
-      className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-thumb)] hover:border-[var(--border-active)] active:scale-[0.94] transition-all duration-200 shrink-0 cursor-pointer"
+      className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-header)] bg-[var(--bg-header-pill)] text-[var(--text-primary)] shadow-[var(--shadow-thumb)] hover:border-[var(--border-active)] active:scale-[0.94] transition-all duration-200 shrink-0 cursor-pointer"
     >
       <motion.span
         aria-hidden="true"
@@ -235,15 +235,23 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
         )}
       </AnimatePresence>
 
-      {/* Single unified floating capsule header — morphs smoothly downward on mobile */}
-      <header className="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 pt-2.5 sm:pt-3 pointer-events-none">
+      {/* Subtle top-edge gradient mask so scrolling content sits clearly underneath the floating header */}
+      <div
+        aria-hidden="true"
+        className={`header-scrim pointer-events-none fixed top-0 inset-x-0 z-30 h-[92px] transition-opacity duration-300 ${
+          scrolled ? 'opacity-100' : 'opacity-65'
+        }`}
+      />
+
+      {/* Single unified floating capsule header — clearly elevated above the page surface */}
+      <header className="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 pt-2.5 sm:pt-3.5 pointer-events-none">
         <div
-          className={`pointer-events-auto mx-auto max-w-[1180px] rounded-[28px] md:rounded-[24px] border transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`pointer-events-auto mx-auto max-w-[1180px] rounded-[28px] md:rounded-[26px] border transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             mobileOpen
-              ? 'bg-[var(--bg-popover)] backdrop-blur-2xl border-[var(--border-active)] shadow-[var(--shadow-popover)]'
+              ? 'bg-[var(--bg-popover)] border-[var(--border-active)] shadow-[var(--shadow-popover)]'
               : scrolled || connectOpen
-                ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-xl border-[var(--border-active)] shadow-[var(--shadow-header)]'
-                : 'bg-[var(--bg-header)] backdrop-blur-xl border-[var(--border-subtle)] shadow-[var(--shadow-header)]'
+                ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-2xl backdrop-saturate-150 border-[var(--border-active)] shadow-[var(--shadow-header-scrolled)]'
+                : 'bg-[var(--bg-header)] backdrop-blur-2xl backdrop-saturate-150 border-[var(--border-header)] shadow-[var(--shadow-header)]'
           }`}
         >
           {/* Fixed top control row */}
@@ -262,10 +270,10 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
               <span className="text-[15.5px] font-semibold tracking-[-0.032em]">hakinexus</span>
             </Link>
 
-            {/* Zone 2: Desktop centered single-line nav links with spring pill */}
+            {/* Zone 2: Desktop centered nav rail with raised machined active pill */}
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-1"
+              className="hidden md:flex items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-switch-track)] p-1"
             >
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);
@@ -273,7 +281,7 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative px-3.5 py-1.5 text-[13px] rounded-full whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                    className={`relative px-3.5 py-1.5 text-[12.5px] rounded-full whitespace-nowrap shrink-0 transition-colors duration-150 ${
                       active
                         ? 'text-[var(--text-primary)] font-medium'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -283,7 +291,7 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
                       <motion.span
                         layoutId="nav-active-surface"
                         transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.72 }}
-                        className="absolute inset-0 rounded-full bg-[var(--bg-nav-active)] border border-[var(--border-subtle)]"
+                        className="absolute inset-0 rounded-full bg-[var(--bg-header-pill)] border border-[var(--border-subtle)] shadow-[var(--shadow-thumb)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
@@ -325,7 +333,7 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.97 }}
                       transition={{ duration: 0.2, ease: SILK_EASE }}
-                      className="absolute right-0 top-[calc(100%+14px)] w-[308px] origin-top-right rounded-[24px] border border-[var(--border-active)] bg-[var(--bg-surface)] p-2.5 shadow-[var(--shadow-popover)]"
+                      className="absolute right-0 top-[calc(100%+16px)] w-[308px] origin-top-right rounded-[24px] border border-[var(--border-active)] bg-[var(--bg-popover)] p-2.5 shadow-[var(--shadow-popover)]"
                     >
                       {/* Direct Email */}
                       <div className="rounded-[18px] bg-[var(--bg-nav-active)] border border-[var(--border-subtle)] p-3.5">
@@ -443,8 +451,8 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
                         mobileOpen ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
                       } ${
                         active
-                          ? 'bg-[var(--bg-nav-active)] text-[var(--text-primary)] font-medium'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover-subtle)] hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--text-primary)] font-medium'
+                          : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover-subtle)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <span className="flex items-center gap-3.5 min-w-0">
@@ -514,7 +522,7 @@ export function Navbar({ email, instagramHandle, links }: NavbarProps) {
                       tabIndex={mobileOpen ? 0 : -1}
                       rel="noopener noreferrer"
                       onClick={() => setMobileOpenForPath(null)}
-                      className="flex h-11 items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-[0.98] transition-all"
+                      className="flex h-11 items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-active)] active:scale-[0.98] transition-all"
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <Icon className="h-4 w-4 text-[var(--text-primary)] shrink-0" strokeWidth={1.7} />
