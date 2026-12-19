@@ -1,0 +1,151 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, GitFork, Star } from 'lucide-react';
+import type { RepositoryRecord } from '@/types';
+import { formatRelativeTime } from '@/lib/format';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
+
+export function ProjectCard({
+  repo,
+}: {
+  repo: RepositoryRecord;
+  hasCaseStudy?: boolean;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <SpotlightCard className="group flex flex-col border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-card)] overflow-hidden hover:border-[var(--border-active)] transition-all duration-200">
+      {/* Minimalist 16:10 visual frame */}
+      <Link
+        href={`/projects/${repo.slug}`}
+        className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] block"
+      >
+        {repo.featuredImage && !imgError ? (
+          <Image
+            src={repo.featuredImage}
+            alt={`${repo.name} preview`}
+            fill
+            sizes="(max-width: 768px) 100vw, 560px"
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.024]"
+          />
+        ) : (
+          <div className="draft-grid h-full w-full flex flex-col items-start justify-between p-6 bg-[var(--bg-subtle)] relative">
+            <div className="w-full flex items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="h-[7px] w-[7px] rounded-full shrink-0"
+                  style={{ backgroundColor: repo.languageColor }}
+                  aria-hidden="true"
+                />
+                <span>{repo.language}</span>
+              </span>
+              <span className="tabular">{repo.license}</span>
+            </div>
+
+            <div className="w-full flex items-end justify-between gap-4">
+              <span className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.038em] text-[var(--text-primary)] leading-none truncate">
+                {repo.name}
+              </span>
+              <ArrowUpRight
+                className="h-5 w-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                strokeWidth={1.5}
+              />
+            </div>
+
+            {repo.languageBreakdown && repo.languageBreakdown.length > 0 && (
+              <div className="absolute inset-x-0 bottom-0 h-[3px] flex overflow-hidden">
+                {repo.languageBreakdown.slice(0, 5).map((lang) => (
+                  <span
+                    key={lang.name}
+                    style={{
+                      width: `${lang.percentage}%`,
+                      backgroundColor: lang.color,
+                    }}
+                    className="h-full"
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Link>
+
+      {/* Metadata & copy */}
+      <div className="flex flex-col flex-1 p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+            {repo.name}
+          </h3>
+          <div className="flex items-center gap-3 font-mono text-[11.5px] text-[var(--text-muted)] tabular shrink-0 pt-0.5">
+            <span className="inline-flex items-center gap-1" title="Stars">
+              <Star className="h-3 w-3" strokeWidth={1.5} />
+              {repo.stars}
+            </span>
+            <span className="inline-flex items-center gap-1" title="Forks">
+              <GitFork className="h-3 w-3" strokeWidth={1.5} />
+              {repo.forks}
+            </span>
+          </div>
+        </div>
+
+        <p className="mt-2.5 text-[14px] leading-[1.6] text-[var(--text-secondary)] flex-1">
+          {repo.summary}
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11.5px] text-[var(--text-muted)] tabular">
+          <span
+            className="h-[6px] w-[6px] rounded-full shrink-0"
+            style={{ backgroundColor: repo.languageColor }}
+            aria-hidden="true"
+          />
+          <span>{repo.language}</span>
+          {repo.commits > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{repo.commits} commits</span>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <span suppressHydrationWarning>Updated {formatRelativeTime(repo.updatedAt)}</span>
+        </div>
+
+        <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-4 text-[13px]">
+          <Link
+            href={`/projects/${repo.slug}`}
+            className="inline-flex items-center gap-1.5 text-[var(--text-primary)] font-medium hover:text-[var(--accent-live)] transition-colors"
+          >
+            <span>Inspect repository</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </Link>
+
+          <div className="flex items-center gap-4 text-[var(--text-muted)]">
+            <a
+              href={repo.url}
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
+            >
+              <span>Source</span>
+              <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+            </a>
+            {repo.liveUrl && (
+              <a
+                href={repo.liveUrl}
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
+              >
+                <span>Live</span>
+                <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </SpotlightCard>
+  );
+}

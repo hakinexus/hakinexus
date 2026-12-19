@@ -1,0 +1,6 @@
+{
+  "name": "hakinexus",
+  "description": "Systems, interfaces, and engineering work—documented commit by commit. A quiet, museum-grade engineering archive powered by live GitHub telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
