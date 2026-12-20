@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, GitFork, Lock, Star } from 'lucide-react';
 import type { RepositoryRecord } from '@/types';
 import { formatRelativeTime } from '@/lib/format';
+import { formatLiveHostname } from '@/lib/github/previews';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 
 export function ProjectCard({
@@ -16,6 +17,10 @@ export function ProjectCard({
 }) {
   const [imgError, setImgError] = useState(false);
   const isPrivate = Boolean(repo.isPrivate);
+  const hasLivePreview = Boolean(
+    !isPrivate && (repo.previewImages?.light || repo.previewImages?.dark) && !imgError
+  );
+  const hostname = formatLiveHostname(repo.liveUrl);
 
   return (
     <SpotlightCard className="group flex flex-col border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-card)] overflow-hidden hover:border-[var(--border-active)] hover:-translate-y-0.5 transition-all duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]">
@@ -24,7 +29,66 @@ export function ProjectCard({
         href={`/projects/${repo.slug}`}
         className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] block"
       >
-        {repo.featuredImage && !imgError && !isPrivate ? (
+        {hasLivePreview ? (
+          <div className="flex h-full w-full flex-col bg-[var(--bg-subtle)]">
+            {/* Minimalist browser chrome bar */}
+            <div className="flex h-7 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-[var(--border-active)]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--border-active)]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--border-active)]" />
+              </div>
+              {hostname && (
+                <span className="truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] leading-none text-[var(--text-muted)]">
+                  {hostname}
+                </span>
+              )}
+              <span className="w-8 shrink-0" aria-hidden="true" />
+            </div>
+
+            {/* Dual-theme live screenshot */}
+            <div className="relative flex-1 w-full overflow-hidden">
+              {repo.previewImages?.light && (
+                <Image
+                  src={repo.previewImages.light}
+                  alt={`${repo.name} live light preview`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 560px"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="block dark:hidden object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.024]"
+                />
+              )}
+              {repo.previewImages?.dark && (
+                <Image
+                  src={repo.previewImages.dark}
+                  alt={`${repo.name} live dark preview`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 560px"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="hidden dark:block object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.024]"
+                />
+              )}
+              {/* Crisp bottom language bar */}
+              {repo.languageBreakdown && repo.languageBreakdown.length > 0 && (
+                <div className="absolute inset-x-0 bottom-0 h-[3px] flex overflow-hidden">
+                  {repo.languageBreakdown.slice(0, 5).map((lang) => (
+                    <span
+                      key={lang.name}
+                      style={{
+                        width: `${lang.percentage}%`,
+                        backgroundColor: lang.color,
+                      }}
+                      className="h-full"
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : repo.featuredImage && !imgError && !isPrivate ? (
           <Image
             src={repo.featuredImage}
             alt={`${repo.name} preview`}

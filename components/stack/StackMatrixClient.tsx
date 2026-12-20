@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import type { LanguageShare, RepositoryRecord, StackItem } from '@/types';
 import { formatBytes } from '@/lib/format';
 
@@ -12,19 +12,31 @@ const CATEGORIES: StackItem['category'][] = [
   'Topics & Domains',
 ];
 
+type StackScope = 'public' | 'all';
+
 export function StackMatrixClient({
-  stack,
-  languages,
-  repositories,
-  caseStudySlugs,
+  publicStack,
+  publicLanguages,
+  publicRepositories,
+  allStack,
+  allLanguages,
+  allRepositories,
+  hasPrivateRepos = false,
 }: {
-  stack: StackItem[];
-  languages: LanguageShare[];
-  repositories: RepositoryRecord[];
-  caseStudySlugs: string[];
+  publicStack: StackItem[];
+  publicLanguages: LanguageShare[];
+  publicRepositories: RepositoryRecord[];
+  allStack: StackItem[];
+  allLanguages: LanguageShare[];
+  allRepositories: RepositoryRecord[];
+  hasPrivateRepos?: boolean;
 }) {
+  const [scope, setScope] = useState<StackScope>('public');
   const [selected, setSelected] = useState<string | null>(null);
-  const studySet = new Set(caseStudySlugs);
+
+  const stack = scope === 'all' ? allStack : publicStack;
+  const languages = scope === 'all' ? allLanguages : publicLanguages;
+  const repositories = scope === 'all' ? allRepositories : publicRepositories;
 
   const activeItem = stack.find((item) => item.name === selected) ?? null;
   const matchedRepos = activeItem
@@ -32,19 +44,65 @@ export function StackMatrixClient({
     : [];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       {/* Live language byte share breakdown */}
       <section
         aria-label="Language byte proportions"
         className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-7"
       >
-        <div className="flex items-baseline justify-between gap-4 mb-4">
-          <h2 className="text-[12px] font-medium text-[var(--text-muted)]">
-            Aggregated language byte ratios
-          </h2>
-          <span className="font-mono text-[11px] text-[var(--text-muted)] tabular">
-            {repositories.length} public repositories
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 className="text-[12px] font-medium text-[var(--text-muted)]">
+              {scope === 'all'
+                ? 'Combined language share (public + private)'
+                : 'Aggregated language byte ratios'}
+            </h2>
+            <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular">
+              {scope === 'all'
+                ? `${repositories.length} total repositories · percentages only`
+                : `${repositories.length} public repositories`}
+            </p>
+          </div>
+
+          {hasPrivateRepos && (
+            <div
+              role="group"
+              aria-label="Stack visibility scope"
+              className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5 shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setScope('public');
+                  setSelected(null);
+                }}
+                aria-pressed={scope === 'public'}
+                className={`px-3 py-1 rounded-lg font-mono text-[11.5px] transition-colors cursor-pointer ${
+                  scope === 'public'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-thumb)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                }`}
+              >
+                Public only
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setScope('all');
+                  setSelected(null);
+                }}
+                aria-pressed={scope === 'all'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-[11.5px] transition-colors cursor-pointer ${
+                  scope === 'all'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-thumb)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                }`}
+              >
+                <Lock className="h-2.5 w-2.5" strokeWidth={1.7} />
+                <span>All languages</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex h-2.5 w-full overflow-hidden rounded-full gap-[2px]">
@@ -82,7 +140,9 @@ export function StackMatrixClient({
                 <span className="truncate">{lang.name}</span>
               </div>
               <div className="mt-1 font-mono text-[11px] text-[var(--text-muted)] tabular">
-                {lang.percentage.toFixed(1)}% · {formatBytes(lang.bytes)}
+                {scope === 'all'
+                  ? `${lang.percentage.toFixed(1)}% · ${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}`
+                  : `${lang.percentage.toFixed(1)}% · ${formatBytes(lang.bytes)}`}
               </div>
             </button>
           ))}
@@ -115,19 +175,27 @@ export function StackMatrixClient({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {matchedRepos.map((repo) => {
-              const hasStudy = studySet.has(repo.slug);
+              const isPrivate = Boolean(repo.isPrivate);
               return (
                 <Link
                   key={repo.slug}
-                  href={hasStudy ? `/projects/${repo.slug}` : '/projects'}
+                  href={`/projects/${repo.slug}`}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 hover:border-[var(--border-active)] transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-[12.5px] text-[var(--text-primary)] truncate">
-                      {repo.name}
+                    <div className="flex items-center gap-2 font-mono text-[12.5px] text-[var(--text-primary)]">
+                      <span className="truncate">{repo.name}</span>
+                      {isPrivate && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-active)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[9.5px] text-[var(--text-secondary)] shrink-0">
+                          <Lock className="h-2.5 w-2.5" strokeWidth={1.7} />
+                          Private
+                        </span>
+                      )}
                     </div>
                     <div className="text-[11.5px] text-[var(--text-muted)] truncate">
-                      {repo.language} · {repo.stars} stars
+                      {isPrivate
+                        ? `${repo.language} · Metadata only`
+                        : `${repo.language} · ${repo.stars} stars`}
                     </div>
                   </div>
                   <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" strokeWidth={1.5} />

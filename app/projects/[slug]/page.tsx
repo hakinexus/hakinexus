@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -11,10 +12,12 @@ import {
   Star,
 } from 'lucide-react';
 import { getGitHubArchive, getRepoReadme } from '@/lib/github/client';
+import { formatLiveHostname } from '@/lib/github/previews';
 import { formatBytes, formatRelativeTime, formatShortDate } from '@/lib/format';
 import { ReadingProgress } from '@/components/ui/ReadingProgress';
 import { ScopedCommitStrip } from '@/components/projects/ScopedCommitStrip';
 import { CommitLedger } from '@/components/commits/CommitLedger';
+import { ReadmeViewer } from '@/components/projects/ReadmeViewer';
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -170,6 +173,56 @@ export default async function RepositoryDetailPage({
           </div>
         </header>
 
+        {/* Live Deployment Browser Frame (public repos with verified preview only) */}
+        {!isPrivate && (repo.previewImages?.light || repo.previewImages?.dark) && (
+          <figure className="my-8 overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] shadow-[var(--shadow-card)]">
+            <div className="flex h-9 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-active)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-active)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-active)]" />
+              </div>
+              {repo.liveUrl ? (
+                <a
+                  href={repo.liveUrl}
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] leading-none text-[var(--text-secondary)] hover:border-[var(--border-active)] hover:text-[var(--text-primary)] transition-colors truncate"
+                >
+                  <span>{formatLiveHostname(repo.liveUrl)}</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={1.5} />
+                </a>
+              ) : (
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">{repo.name}</span>
+              )}
+              <span className="w-10 shrink-0" aria-hidden="true" />
+            </div>
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg-canvas)]">
+              {repo.previewImages.light && (
+                <Image
+                  src={repo.previewImages.light}
+                  alt={`${repo.name} live light preview`}
+                  fill
+                  sizes="(max-width: 1000px) 100vw, 1000px"
+                  priority
+                  referrerPolicy="no-referrer"
+                  className="block dark:hidden object-cover object-top"
+                />
+              )}
+              {repo.previewImages.dark && (
+                <Image
+                  src={repo.previewImages.dark}
+                  alt={`${repo.name} live dark preview`}
+                  fill
+                  sizes="(max-width: 1000px) 100vw, 1000px"
+                  priority
+                  referrerPolicy="no-referrer"
+                  className="hidden dark:block object-cover object-top"
+                />
+              )}
+            </div>
+          </figure>
+        )}
+
         {isPrivate ? (
           <dl className="my-8 grid grid-cols-2 sm:grid-cols-4 border border-[var(--border-subtle)] bg-[var(--border-subtle)] gap-[1px] rounded-[22px] overflow-hidden shadow-[var(--shadow-card)]">
             <div className="bg-[var(--bg-surface)] p-5">
@@ -287,26 +340,14 @@ export default async function RepositoryDetailPage({
               <ScopedCommitStrip days={archive.days} repoSlug={repo.slug} />
             </div>
 
-            {/* Live README */}
+            {/* Rendered Markdown README */}
             {readme && (
-              <section className="my-10 rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-7">
-                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border-subtle)]">
-                  <h2 className="font-mono text-[12px] font-medium text-[var(--text-muted)]">
-                    README.md
-                  </h2>
-                  <a
-                    href={`${repo.url}#readme`}
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                  >
-                    <span>Open on GitHub</span>
-                    <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
-                  </a>
-                </div>
-                <pre className="font-mono text-[12.5px] leading-[1.7] text-[var(--text-secondary)] whitespace-pre-wrap overflow-x-auto max-h-[520px] thin-scroll">
-                  {readme.slice(0, 6000)}
-                </pre>
-              </section>
+              <ReadmeViewer
+                markdown={readme}
+                repoFullName={repo.fullName}
+                repoUrl={repo.url}
+                defaultBranch={repo.defaultBranch}
+              />
             )}
 
             {/* Real Recent Commits */}

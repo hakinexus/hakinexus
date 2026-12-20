@@ -221,6 +221,35 @@ export function normalizeLanguageShares(
     }));
 }
 
+/**
+ * Aggregates language bytes and repo counts across any set of repositories
+ * (public-only or public + private metadata).
+ */
+export function aggregateLanguageShares(repositories: RepositoryRecord[]): LanguageShare[] {
+  const map = new Map<string, { name: string; color: string; bytes: number; repoCount: number }>();
+
+  for (const repo of repositories) {
+    const seen = new Set<string>();
+    for (const lb of repo.languageBreakdown ?? []) {
+      if (lb.bytes <= 0) continue;
+      const existing = map.get(lb.name) ?? {
+        name: lb.name,
+        color: lb.color ?? '#71717a',
+        bytes: 0,
+        repoCount: 0,
+      };
+      existing.bytes += lb.bytes;
+      if (!seen.has(lb.name)) {
+        existing.repoCount += 1;
+        seen.add(lb.name);
+      }
+      map.set(lb.name, existing);
+    }
+  }
+
+  return normalizeLanguageShares(Array.from(map.values()));
+}
+
 export interface CalendarWeekColumn {
   weekIndex: number;
   monthLabel: string | null;
@@ -282,7 +311,8 @@ function pickMonthLabel(
  */
 export function buildRealStackMatrix(
   repositories: RepositoryRecord[],
-  languages: LanguageShare[]
+  languages: LanguageShare[],
+  scope: 'public' | 'all' = 'public'
 ): StackItem[] {
   const items: StackItem[] = [];
 
@@ -298,13 +328,19 @@ export function buildRealStackMatrix(
       .filter((y) => /^\d{4}$/.test(y))
       .sort()[0];
 
+    const scopeLabel = scope === 'all' ? 'tracked code' : 'public code';
+    const note =
+      scope === 'all'
+        ? `${lang.percentage.toFixed(1)}% of ${scopeLabel} across ${lang.repoCount} ${lang.repoCount === 1 ? 'repository' : 'repositories'}.`
+        : `${lang.percentage.toFixed(1)}% of ${scopeLabel} (${formatBytes(lang.bytes)}) across ${lang.repoCount} ${lang.repoCount === 1 ? 'repository' : 'repositories'}.`;
+
     items.push({
       name: lang.name,
       category: 'Languages',
       color: lang.color,
       bytes: lang.bytes,
       percentage: lang.percentage,
-      note: `${lang.percentage.toFixed(1)}% of public code (${formatBytes(lang.bytes)}) across ${lang.repoCount} ${lang.repoCount === 1 ? 'repository' : 'repositories'}.`,
+      note,
       since: earliestYear ?? '',
       repos: matchingRepos.map((r) => r.slug),
     });

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getGitHubArchive } from '@/lib/github/client';
-import { buildRealStackMatrix } from '@/lib/github/metrics';
+import { aggregateLanguageShares, buildRealStackMatrix } from '@/lib/github/metrics';
 import { StackMatrixClient } from '@/components/stack/StackMatrixClient';
 
 export const revalidate = 300;
@@ -14,7 +14,11 @@ export const metadata: Metadata = {
 export default async function StackPage() {
   const archive = await getGitHubArchive();
   const publicRepos = archive.repositories.filter((r) => !r.isPrivate);
-  const realStack = buildRealStackMatrix(publicRepos, archive.languages);
+  const privateCount = archive.repositories.filter((r) => r.isPrivate).length;
+
+  const publicStack = buildRealStackMatrix(publicRepos, archive.languages, 'public');
+  const allLanguages = aggregateLanguageShares(archive.repositories);
+  const allStack = buildRealStackMatrix(archive.repositories, allLanguages, 'all');
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
@@ -24,16 +28,20 @@ export default async function StackPage() {
           Technical Stack
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
-          Computed live from {publicRepos.length} public GitHub repositories. Select any
-          language, topic, or platform to highlight where it is used.
+          {privateCount > 0
+            ? `Computed live from ${publicRepos.length} public and ${privateCount} private repositories. Toggle between public-only and combined language shares without exposing private code.`
+            : `Computed live from ${publicRepos.length} public GitHub repositories. Select any language, topic, or platform to highlight where it is used.`}
         </p>
       </header>
 
       <StackMatrixClient
-        stack={realStack}
-        languages={archive.languages}
-        repositories={publicRepos}
-        caseStudySlugs={publicRepos.map((r) => r.slug)}
+        publicStack={publicStack}
+        publicLanguages={archive.languages}
+        publicRepositories={publicRepos}
+        allStack={allStack}
+        allLanguages={allLanguages}
+        allRepositories={archive.repositories}
+        hasPrivateRepos={privateCount > 0}
       />
     </div>
   );

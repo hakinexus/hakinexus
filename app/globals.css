@@ -97,6 +97,17 @@
   --hero-glow: rgba(11, 138, 125, 0.09);
   --grid-draft: rgba(14, 16, 18, 0.036);
   --grain-opacity: 0.014;
+
+  /* Dual-theme syntax highlighting — Alabaster Light */
+  --bg-code: #f7f7f4;
+  --syn-keyword: #8c2d5e;
+  --syn-string: #0a6e5c;
+  --syn-number: #9c4a12;
+  --syn-title: #1d4e89;
+  --syn-comment: #767d87;
+  --syn-attr: #5c4b99;
+  --syn-meta: #475569;
+  --syn-del: #b91c1c;
 }
 
 /* Primary Palette: Titanium Obsidian — deep layered matte hardware */
@@ -175,6 +186,17 @@
   --hero-glow: rgba(16, 185, 129, 0.085);
   --grid-draft: rgba(255, 255, 255, 0.028);
   --grain-opacity: 0.017;
+
+  /* Dual-theme syntax highlighting — Titanium Dark */
+  --bg-code: #0b0b0f;
+  --syn-keyword: #e07aa7;
+  --syn-string: #5cd6a9;
+  --syn-number: #efb271;
+  --syn-title: #7db4ec;
+  --syn-comment: #6e717e;
+  --syn-attr: #b39df2;
+  --syn-meta: #9aa3b2;
+  --syn-del: #ef7c7c;
 }
 
 @layer base {
@@ -392,6 +414,240 @@
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   padding: 0.1em 0.35em;
+}
+
+/* Flagship rendered Markdown README typography */
+.readme-markdown {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.readme-markdown > :first-child {
+  margin-top: 0;
+}
+
+.readme-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.readme-markdown h1,
+.readme-markdown h2,
+.readme-markdown h3,
+.readme-markdown h4 {
+  position: relative;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  scroll-margin-top: 6rem;
+}
+
+.readme-markdown h1 {
+  font-size: 1.55rem;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.readme-markdown h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.readme-markdown h3 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.readme-markdown h4 {
+  font-size: 0.95rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.readme-anchor {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.35rem;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 150ms ease, color 150ms ease;
+  vertical-align: middle;
+}
+
+.readme-markdown h1:hover .readme-anchor,
+.readme-markdown h2:hover .readme-anchor,
+.readme-markdown h3:hover .readme-anchor,
+.readme-anchor:focus-visible {
+  opacity: 1;
+  color: var(--accent-live);
+}
+
+.readme-markdown p {
+  margin-bottom: 1rem;
+}
+
+.readme-markdown a:not(.readme-anchor) {
+  color: var(--accent-live);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.readme-markdown a:not(.readme-anchor):hover {
+  text-decoration-color: var(--accent-live);
+}
+
+.readme-markdown ul,
+.readme-markdown ol {
+  margin-bottom: 1rem;
+  padding-left: 1.4rem;
+}
+
+.readme-markdown ul {
+  list-style-type: disc;
+}
+
+.readme-markdown ol {
+  list-style-type: decimal;
+}
+
+.readme-markdown li {
+  margin-bottom: 0.35rem;
+}
+
+.readme-markdown li > ul,
+.readme-markdown li > ol {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.readme-markdown blockquote {
+  margin: 1.2rem 0;
+  padding: 0.4rem 1rem;
+  border-left: 2.5px solid var(--accent-live);
+  background: var(--accent-soft);
+  border-radius: 0 12px 12px 0;
+  color: var(--text-secondary);
+}
+
+.readme-markdown blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.readme-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1.75rem 0;
+}
+
+.readme-markdown strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.readme-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.readme-markdown thead {
+  background: var(--bg-elevated);
+}
+
+.readme-markdown th,
+.readme-markdown td {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.readme-markdown tr:last-child td {
+  border-bottom: 0;
+}
+
+.readme-markdown th {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.readme-inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 0.12em 0.38em;
+}
+
+/* highlight.js token styling driven by active theme variables */
+.hljs {
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst,
+.hljs-doctag {
+  color: var(--syn-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+  color: var(--syn-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-built_in {
+  color: var(--syn-number);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-name {
+  color: var(--syn-title);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-type,
+.hljs-class .hljs-title {
+  color: var(--syn-attr);
+}
+
+.hljs-meta,
+.hljs-tag,
+.hljs-params {
+  color: var(--syn-meta);
+}
+
+.hljs-deletion {
+  color: var(--syn-del);
 }
 
 @media (prefers-reduced-motion: reduce) {

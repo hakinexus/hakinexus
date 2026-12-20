@@ -83,6 +83,10 @@ export interface RepositoryRecord {
   archived: boolean;
   isPrivate?: boolean;
   featuredImage?: string;
+  previewImages?: {
+    light?: string;
+    dark?: string;
+  };
   defaultBranch?: string;
   createdAt?: string;
   updatedAt: string; // ISO

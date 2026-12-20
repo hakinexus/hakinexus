@@ -12,11 +12,12 @@ import {
 } from '@/lib/github/schemas';
 import { computeLevel, normalizeLanguageShares } from '@/lib/github/metrics';
 import { mapPrivateRepoMetadata } from '@/lib/github/privacy';
+import { getRepoPreviewImages } from '@/lib/github/previews';
 import { parseConventionalCommit } from '@/lib/format';
 import { getSnapshotArchive } from '@/lib/github/snapshot';
 import { redisGetJson, redisSetJson } from '@/lib/redis';
 
-const CACHE_KEY = 'hakinexus:github:archive:v3';
+const CACHE_KEY = 'hakinexus:github:archive:v4';
 const INSTAGRAM_HANDLE = '@h.hijaz1';
 const INSTAGRAM_URL = 'https://instagram.com/h.hijaz1';
 const CONTACT_EMAIL = 'hakinexsus@gmail.com';
@@ -535,6 +536,7 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
         openIssues: node.issues?.totalCount ?? 0,
         pinned: pinnedSet.size > 0 ? pinnedSet.has(slug) : index < 4,
         archived: node.isArchived,
+        previewImages: getRepoPreviewImages(slug),
         defaultBranch: branchName,
         createdAt: node.createdAt,
         updatedAt: node.pushedAt,
