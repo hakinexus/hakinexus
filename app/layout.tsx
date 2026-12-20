@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/shell/AppProvider';
@@ -17,6 +17,13 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ecece7' },
+    { media: '(prefers-color-scheme: dark)', color: '#070709' },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? 'https://hakinexus.dev'),
@@ -46,15 +53,16 @@ export const metadata: Metadata = {
 
 const themeInitScript = `
 (function() {
+  var prefersDark = false;
+  try {
+    prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
   try {
     var saved = localStorage.getItem('hakinexus-theme');
-    if (saved === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
+    var isDark = saved === 'dark' ? true : saved === 'light' ? false : prefersDark;
+    document.documentElement.classList.toggle('dark', isDark);
   } catch (e) {
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.toggle('dark', prefersDark);
   }
 })();
 `;
@@ -75,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

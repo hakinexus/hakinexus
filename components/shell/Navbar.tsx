@@ -60,30 +60,24 @@ function ThemePillSwitch({
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       className="relative flex h-9 w-[66px] items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-switch-track)] p-[3px] transition-colors duration-300 shrink-0 cursor-pointer hover:border-[var(--border-active)]"
     >
-      {/* Background guide icons */}
+      {/* Background guide icons (CSS dark: variant prevents pre-hydration flash) */}
       <span className="pointer-events-none relative z-10 flex flex-1 items-center justify-center">
         <Sun
-          className={`h-[13.5px] w-[13.5px] transition-colors duration-300 ${
-            !isDark ? 'text-[#d97706]' : 'text-[var(--text-muted)]'
-          }`}
+          className="h-[13.5px] w-[13.5px] transition-colors duration-300 text-[#d97706] dark:text-[var(--text-muted)]"
           strokeWidth={1.9}
         />
       </span>
       <span className="pointer-events-none relative z-10 flex flex-1 items-center justify-center">
         <Moon
-          className={`h-[13px] w-[13px] transition-colors duration-300 ${
-            isDark ? 'text-[var(--accent-live)]' : 'text-[var(--text-muted)]'
-          }`}
+          className="h-[13px] w-[13px] transition-colors duration-300 text-[var(--text-muted)] dark:text-[var(--accent-live)]"
           strokeWidth={1.9}
         />
       </span>
 
-      {/* Spring-sliding tactile knob */}
-      <motion.span
+      {/* Spring-sliding tactile knob (CSS dark: position prevents pre-hydration jump) */}
+      <span
         aria-hidden="true"
-        animate={{ x: isDark ? 30 : 0 }}
-        transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.72 }}
-        className="absolute left-[3px] top-[3px] h-[28px] w-[28px] rounded-full bg-[var(--bg-switch-thumb)] shadow-[var(--shadow-thumb)]"
+        className="absolute left-[3px] top-[3px] h-[28px] w-[28px] rounded-full bg-[var(--bg-switch-thumb)] shadow-[var(--shadow-thumb)] translate-x-0 dark:translate-x-[30px] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
       />
     </button>
   );
