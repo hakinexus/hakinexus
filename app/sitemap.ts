@@ -14,12 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/log`, lastModified: now, changeFrequency: 'weekly', priority: 0.75 },
   ];
 
-  const repoRoutes: MetadataRoute.Sitemap = archive.repositories.map((repo) => ({
-    url: `${baseUrl}/projects/${repo.slug}`,
-    lastModified: new Date(repo.updatedAt),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
+  const repoRoutes: MetadataRoute.Sitemap = archive.repositories
+    .filter((repo) => !repo.isPrivate)
+    .map((repo) => ({
+      url: `${baseUrl}/projects/${repo.slug}`,
+      lastModified: new Date(repo.updatedAt),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }));
 
   return [...staticRoutes, ...repoRoutes];
 }

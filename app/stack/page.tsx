@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export default async function StackPage() {
   const archive = await getGitHubArchive();
-  const realStack = buildRealStackMatrix(archive.repositories, archive.languages);
+  const publicRepos = archive.repositories.filter((r) => !r.isPrivate);
+  const realStack = buildRealStackMatrix(publicRepos, archive.languages);
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
@@ -23,7 +24,7 @@ export default async function StackPage() {
           Technical Stack
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
-          Computed live from {archive.repositories.length} public GitHub repositories. Select any
+          Computed live from {publicRepos.length} public GitHub repositories. Select any
           language, topic, or platform to highlight where it is used.
         </p>
       </header>
@@ -31,8 +32,8 @@ export default async function StackPage() {
       <StackMatrixClient
         stack={realStack}
         languages={archive.languages}
-        repositories={archive.repositories}
-        caseStudySlugs={archive.repositories.map((r) => r.slug)}
+        repositories={publicRepos}
+        caseStudySlugs={publicRepos.map((r) => r.slug)}
       />
     </div>
   );

@@ -48,6 +48,7 @@ const contributionCollectionSchema = z.object({
         repository: z.object({
           name: z.string(),
           nameWithOwner: z.string().optional(),
+          isPrivate: z.boolean().optional(),
         }),
         contributions: z.object({
           totalCount: z.number().int().min(0),
@@ -224,5 +225,54 @@ export const githubGraphQLResponseSchema = z.object({
   }),
 });
 
+export const privateRepoNodeSchema = z.object({
+  name: z.string(),
+  description: z.string().nullable(),
+  isPrivate: z.literal(true),
+  isArchived: z.boolean(),
+  createdAt: z.string().optional(),
+  pushedAt: z.string(),
+  licenseInfo: z
+    .object({
+      spdxId: z.string().nullable().optional(),
+      name: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  repositoryTopics: z
+    .object({
+      nodes: z.array(
+        z.object({
+          topic: z.object({ name: z.string() }),
+        })
+      ),
+    })
+    .optional(),
+  primaryLanguage: z
+    .object({ name: z.string(), color: z.string().nullable() })
+    .nullable(),
+  languages: z.object({
+    edges: z.array(
+      z.object({
+        size: z.number().int().min(0),
+        node: z.object({ name: z.string(), color: z.string().nullable() }),
+      })
+    ),
+  }),
+});
+
+export const privateRepositoriesGraphQLResponseSchema = z.object({
+  data: z.object({
+    viewer: z.object({
+      login: z.string(),
+      repositories: z.object({
+        totalCount: z.number().int().min(0),
+        nodes: z.array(privateRepoNodeSchema),
+      }),
+    }),
+  }),
+});
+
 export type ValidatedGitHubGraphQL = z.infer<typeof githubGraphQLResponseSchema>;
 export type ValidatedContributionCollection = z.infer<typeof contributionCollectionSchema>;
+export type ValidatedPrivateRepoNode = z.infer<typeof privateRepoNodeSchema>;

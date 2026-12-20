@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 export default async function ActivityPage() {
   const archive = await getGitHubArchive();
+  const publicRepos = archive.repositories.filter((r) => !r.isPrivate);
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
@@ -29,7 +30,7 @@ export default async function ActivityPage() {
       <ActivityExplorerClient
         days={archive.days}
         commits={archive.commits}
-        repositories={archive.repositories}
+        repositories={publicRepos}
         availableYears={archive.availableYears}
       />
     </div>

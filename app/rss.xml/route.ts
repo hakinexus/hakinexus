@@ -14,6 +14,7 @@ export async function GET() {
   const archive = await getGitHubArchive();
 
   const items = archive.repositories
+    .filter((repo) => !repo.isPrivate)
     .slice(0, 15)
     .map(
       (repo) => `

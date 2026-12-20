@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, GitFork, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, GitFork, Lock, Star } from 'lucide-react';
 import type { RepositoryRecord } from '@/types';
 import { formatRelativeTime } from '@/lib/format';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
@@ -15,6 +15,7 @@ export function ProjectCard({
   hasCaseStudy?: boolean;
 }) {
   const [imgError, setImgError] = useState(false);
+  const isPrivate = Boolean(repo.isPrivate);
 
   return (
     <SpotlightCard className="group flex flex-col border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-card)] overflow-hidden hover:border-[var(--border-active)] hover:-translate-y-0.5 transition-all duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]">
@@ -23,7 +24,7 @@ export function ProjectCard({
         href={`/projects/${repo.slug}`}
         className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] block"
       >
-        {repo.featuredImage && !imgError ? (
+        {repo.featuredImage && !imgError && !isPrivate ? (
           <Image
             src={repo.featuredImage}
             alt={`${repo.name} preview`}
@@ -50,17 +51,31 @@ export function ProjectCard({
                 />
                 <span>{repo.language}</span>
               </span>
-              <span className="tabular">{repo.license}</span>
+              {isPrivate ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-active)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
+                  <Lock className="h-2.5 w-2.5" strokeWidth={1.8} />
+                  <span>Private</span>
+                </span>
+              ) : (
+                <span className="tabular">{repo.license}</span>
+              )}
             </div>
 
             <div className="relative z-10 w-full flex items-end justify-between gap-4">
               <span className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.038em] text-[var(--text-primary)] leading-none truncate">
                 {repo.name}
               </span>
-              <ArrowUpRight
-                className="h-5 w-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
-                strokeWidth={1.5}
-              />
+              {isPrivate ? (
+                <Lock
+                  className="h-4.5 w-4.5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors shrink-0"
+                  strokeWidth={1.5}
+                />
+              ) : (
+                <ArrowUpRight
+                  className="h-5 w-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                  strokeWidth={1.5}
+                />
+              )}
             </div>
 
             {repo.languageBreakdown && repo.languageBreakdown.length > 0 && (
@@ -88,16 +103,23 @@ export function ProjectCard({
           <h3 className="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
             {repo.name}
           </h3>
-          <div className="flex items-center gap-3 font-mono text-[11.5px] text-[var(--text-muted)] tabular shrink-0 pt-0.5">
-            <span className="inline-flex items-center gap-1" title="Stars">
-              <Star className="h-3 w-3" strokeWidth={1.5} />
-              {repo.stars}
+          {isPrivate ? (
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)] shrink-0 pt-1">
+              <Lock className="h-3 w-3" strokeWidth={1.6} />
+              <span>Private</span>
             </span>
-            <span className="inline-flex items-center gap-1" title="Forks">
-              <GitFork className="h-3 w-3" strokeWidth={1.5} />
-              {repo.forks}
-            </span>
-          </div>
+          ) : (
+            <div className="flex items-center gap-3 font-mono text-[11.5px] text-[var(--text-muted)] tabular shrink-0 pt-0.5">
+              <span className="inline-flex items-center gap-1" title="Stars">
+                <Star className="h-3 w-3" strokeWidth={1.5} />
+                {repo.stars}
+              </span>
+              <span className="inline-flex items-center gap-1" title="Forks">
+                <GitFork className="h-3 w-3" strokeWidth={1.5} />
+                {repo.forks}
+              </span>
+            </div>
+          )}
         </div>
 
         <p className="mt-2.5 text-[14px] leading-[1.6] text-[var(--text-secondary)] flex-1">
@@ -111,10 +133,16 @@ export function ProjectCard({
             aria-hidden="true"
           />
           <span>{repo.language}</span>
-          {repo.commits > 0 && (
+          {!isPrivate && repo.commits > 0 && (
             <>
               <span aria-hidden="true">·</span>
               <span>{repo.commits} commits</span>
+            </>
+          )}
+          {isPrivate && repo.license && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{repo.license}</span>
             </>
           )}
           <span aria-hidden="true">·</span>
@@ -126,30 +154,36 @@ export function ProjectCard({
             href={`/projects/${repo.slug}`}
             className="inline-flex items-center gap-1.5 text-[var(--text-primary)] font-medium hover:text-[var(--accent-live)] transition-colors"
           >
-            <span>Inspect repository</span>
+            <span>{isPrivate ? 'View overview' : 'Inspect repository'}</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
           </Link>
 
-          <div className="flex items-center gap-4 text-[var(--text-muted)]">
-            <a
-              href={repo.url}
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
-            >
-              <span>Source</span>
-              <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
-            </a>
-            {repo.liveUrl && (
+          {isPrivate ? (
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              Metadata only
+            </span>
+          ) : (
+            <div className="flex items-center gap-4 text-[var(--text-muted)]">
               <a
-                href={repo.liveUrl}
+                href={repo.url}
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
               >
-                <span>Live</span>
+                <span>Source</span>
                 <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
               </a>
-            )}
-          </div>
+              {repo.liveUrl && (
+                <a
+                  href={repo.liveUrl}
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
+                >
+                  <span>Live</span>
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </SpotlightCard>

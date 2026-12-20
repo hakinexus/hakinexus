@@ -15,6 +15,8 @@ export default async function ProjectsPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   const [archive, params] = await Promise.all([getGitHubArchive(), searchParams]);
+  const publicCount = archive.repositories.filter((r) => !r.isPrivate).length;
+  const privateCount = archive.repositories.filter((r) => r.isPrivate).length;
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
@@ -24,8 +26,9 @@ export default async function ProjectsPage({
           Projects & Repositories
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
-          {archive.repositories.length} public repositories synced live from GitHub. Switch between
-          editorial gallery framing and the compact ledger table.
+          {privateCount > 0
+            ? `${publicCount} public and ${privateCount} private ${privateCount === 1 ? 'repository' : 'repositories'} synced live from GitHub. Private entries display name, description, and language overview only.`
+            : `${publicCount} public repositories synced live from GitHub. Switch between editorial gallery framing and the compact ledger table.`}
         </p>
       </header>
 

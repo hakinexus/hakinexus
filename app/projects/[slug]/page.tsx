@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, GitBranch, GitCommitHorizontal, GitFork, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  GitBranch,
+  GitCommitHorizontal,
+  GitFork,
+  Lock,
+  Star,
+} from 'lucide-react';
 import { getGitHubArchive, getRepoReadme } from '@/lib/github/client';
 import { formatBytes, formatRelativeTime, formatShortDate } from '@/lib/format';
 import { ReadingProgress } from '@/components/ui/ReadingProgress';
@@ -36,8 +44,9 @@ export default async function RepositoryDetailPage({
   const repo = archive.repositories.find((r) => r.slug === slug.toLowerCase());
   if (!repo) notFound();
 
-  const [readme] = await Promise.all([getRepoReadme(repo.fullName)]);
-  const recentCommits = archive.commits.filter((c) => c.repo === repo.slug);
+  const isPrivate = Boolean(repo.isPrivate);
+  const readme = isPrivate ? null : await getRepoReadme(repo.fullName);
+  const recentCommits = isPrivate ? [] : archive.commits.filter((c) => c.repo === repo.slug);
 
   return (
     <>
@@ -54,14 +63,21 @@ export default async function RepositoryDetailPage({
         {/* Header */}
         <header className="mt-8 pb-8 border-b border-[var(--border-subtle)]">
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] text-[var(--text-muted)]">
-            <span>{repo.fullName}</span>
+            {isPrivate ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-active)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                <Lock className="h-3 w-3" strokeWidth={1.7} />
+                <span>Private repository</span>
+              </span>
+            ) : (
+              <span>{repo.fullName}</span>
+            )}
             {repo.license && (
               <>
                 <span aria-hidden="true">·</span>
                 <span>{repo.license}</span>
               </>
             )}
-            {repo.defaultBranch && (
+            {!isPrivate && repo.defaultBranch && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1">
@@ -105,75 +121,114 @@ export default async function RepositoryDetailPage({
                 />
                 {repo.language}
               </span>
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
-                {repo.stars}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <GitFork className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
-                {repo.forks}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <GitCommitHorizontal className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
-                {repo.commits}
-              </span>
+              {!isPrivate && (
+                <>
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
+                    {repo.stars}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <GitFork className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
+                    {repo.forks}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <GitCommitHorizontal
+                      className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                      strokeWidth={1.5}
+                    />
+                    {repo.commits}
+                  </span>
+                </>
+              )}
               <span className="text-[var(--text-muted)]" suppressHydrationWarning>
                 Updated {formatRelativeTime(repo.updatedAt)}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <a
-                href={repo.url}
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 text-[12.5px] font-medium text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
-              >
-                <span>View on GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-              </a>
-              {repo.liveUrl && (
+            {!isPrivate && (
+              <div className="flex items-center gap-3">
                 <a
-                  href={repo.liveUrl}
+                  href={repo.url}
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[12.5px] font-medium text-[var(--text-primary)] hover:border-[var(--border-active)] transition-colors"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 text-[12.5px] font-medium text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
                 >
-                  <span>Live site</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>View on GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} />
                 </a>
-              )}
-            </div>
+                {repo.liveUrl && (
+                  <a
+                    href={repo.liveUrl}
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[12.5px] font-medium text-[var(--text-primary)] hover:border-[var(--border-active)] transition-colors"
+                  >
+                    <span>Live site</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </header>
 
-        {/* Real Repository Stats Strip */}
-        <dl className="my-8 grid grid-cols-2 sm:grid-cols-4 border border-[var(--border-subtle)] bg-[var(--border-subtle)] gap-[1px] rounded-[22px] overflow-hidden shadow-[var(--shadow-card)]">
-          <div className="bg-[var(--bg-surface)] p-5">
-            <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
-              {repo.commits}
-            </dd>
-            <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Commits on default branch</dt>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-5">
-            <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
-              {repo.stars}
-            </dd>
-            <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Stars</dt>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-5">
-            <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
-              {repo.openIssues}
-            </dd>
-            <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Open issues</dt>
-          </div>
-          <div className="bg-[var(--bg-surface)] p-5">
-            <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] tabular leading-[1.6]">
-              {repo.createdAt ? formatShortDate(repo.createdAt.slice(0, 10)) : repo.license}
-            </dd>
-            <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
-              {repo.createdAt ? 'Created' : 'License'}
-            </dt>
-          </div>
-        </dl>
+        {isPrivate ? (
+          <dl className="my-8 grid grid-cols-2 sm:grid-cols-4 border border-[var(--border-subtle)] bg-[var(--border-subtle)] gap-[1px] rounded-[22px] overflow-hidden shadow-[var(--shadow-card)]">
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] leading-[1.6]">
+                Private
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Visibility</dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] capitalize leading-[1.6]">
+                {repo.status}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Status</dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] tabular leading-[1.6]">
+                {repo.createdAt ? formatShortDate(repo.createdAt.slice(0, 10)) : '—'}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Created</dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] tabular leading-[1.6]">
+                {formatShortDate(repo.updatedAt.slice(0, 10))}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Last updated</dt>
+            </div>
+          </dl>
+        ) : (
+          <dl className="my-8 grid grid-cols-2 sm:grid-cols-4 border border-[var(--border-subtle)] bg-[var(--border-subtle)] gap-[1px] rounded-[22px] overflow-hidden shadow-[var(--shadow-card)]">
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
+                {repo.commits}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
+                Commits on default branch
+              </dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
+                {repo.stars}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Stars</dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[24px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular">
+                {repo.openIssues}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">Open issues</dt>
+            </div>
+            <div className="bg-[var(--bg-surface)] p-5">
+              <dd className="font-mono text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)] tabular leading-[1.6]">
+                {repo.createdAt ? formatShortDate(repo.createdAt.slice(0, 10)) : repo.license}
+              </dd>
+              <dt className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
+                {repo.createdAt ? 'Created' : 'License'}
+              </dt>
+            </div>
+          </dl>
+        )}
 
         {/* Real Language Composition */}
         {repo.languageBreakdown && repo.languageBreakdown.length > 0 && (
@@ -200,7 +255,9 @@ export default async function RepositoryDetailPage({
                   />
                   <span className="text-[var(--text-primary)]">{lang.name}</span>
                   <span className="text-[var(--text-muted)]">
-                    {lang.percentage.toFixed(1)}% · {formatBytes(lang.bytes)}
+                    {isPrivate
+                      ? `${lang.percentage.toFixed(1)}%`
+                      : `${lang.percentage.toFixed(1)}% · ${formatBytes(lang.bytes)}`}
                   </span>
                 </span>
               ))}
@@ -208,50 +265,69 @@ export default async function RepositoryDetailPage({
           </section>
         )}
 
-        {/* Scoped Repository Commit Strip */}
-        <div className="my-8">
-          <ScopedCommitStrip days={archive.days} repoSlug={repo.slug} />
-        </div>
-
-        {/* Live README */}
-        {readme && (
-          <section className="my-10 rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-7">
-            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border-subtle)]">
-              <h2 className="font-mono text-[12px] font-medium text-[var(--text-muted)]">
-                README.md
+        {isPrivate ? (
+          <section className="my-10 rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] px-6 py-8 flex items-start gap-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-active)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shrink-0">
+              <Lock className="h-4 w-4" strokeWidth={1.6} />
+            </span>
+            <div>
+              <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+                Source code kept private
               </h2>
-              <a
-                href={`${repo.url}#readme`}
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-              >
-                <span>Open on GitHub</span>
-                <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
-              </a>
+              <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
+                This repository is private. Only its name, description, topics, and language overview
+                are shared here — commits, diffs, source links, and documentation remain hidden.
+              </p>
             </div>
-            <pre className="font-mono text-[12.5px] leading-[1.7] text-[var(--text-secondary)] whitespace-pre-wrap overflow-x-auto max-h-[520px] thin-scroll">
-              {readme.slice(0, 6000)}
-            </pre>
           </section>
-        )}
+        ) : (
+          <>
+            {/* Scoped Repository Commit Strip */}
+            <div className="my-8">
+              <ScopedCommitStrip days={archive.days} repoSlug={repo.slug} />
+            </div>
 
-        {/* Real Recent Commits */}
-        <section className="mt-12">
-          <div className="mb-5">
-            <h2 className="text-[20px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-              Recent Commits
-            </h2>
-            <p className="mt-1 text-[13.5px] text-[var(--text-secondary)]">
-              Click any commit to load changed files directly from GitHub.
-            </p>
-          </div>
-          <CommitLedger
-            commits={recentCommits}
-            repositories={[repo.slug]}
-            initialCount={12}
-            showFilterBar={false}
-          />
-        </section>
+            {/* Live README */}
+            {readme && (
+              <section className="my-10 rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-7">
+                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border-subtle)]">
+                  <h2 className="font-mono text-[12px] font-medium text-[var(--text-muted)]">
+                    README.md
+                  </h2>
+                  <a
+                    href={`${repo.url}#readme`}
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  >
+                    <span>Open on GitHub</span>
+                    <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+                  </a>
+                </div>
+                <pre className="font-mono text-[12.5px] leading-[1.7] text-[var(--text-secondary)] whitespace-pre-wrap overflow-x-auto max-h-[520px] thin-scroll">
+                  {readme.slice(0, 6000)}
+                </pre>
+              </section>
+            )}
+
+            {/* Real Recent Commits */}
+            <section className="mt-12">
+              <div className="mb-5">
+                <h2 className="text-[20px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                  Recent Commits
+                </h2>
+                <p className="mt-1 text-[13.5px] text-[var(--text-secondary)]">
+                  Click any commit to load changed files directly from GitHub.
+                </p>
+              </div>
+              <CommitLedger
+                commits={recentCommits}
+                repositories={[repo.slug]}
+                initialCount={12}
+                showFilterBar={false}
+              />
+            </section>
+          </>
+        )}
       </article>
     </>
   );

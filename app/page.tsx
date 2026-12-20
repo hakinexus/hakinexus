@@ -23,10 +23,12 @@ export default async function HomePage() {
   const monthlyOutput = computeMonthlyOutput(trailingDays);
   const rhythm = computeWeeklyRhythm(trailingDays, archive.commits);
 
-  const pinnedRepos = archive.repositories.filter((r) => r.pinned).slice(0, 4);
+  const publicRepos = archive.repositories.filter((r) => !r.isPrivate);
+  const privateCount = archive.repositories.filter((r) => r.isPrivate).length;
+  const pinnedRepos = publicRepos.filter((r) => r.pinned).slice(0, 4);
   const displayRepos =
     pinnedRepos.length > 0 ? pinnedRepos : archive.repositories.slice(0, 4);
-  const activeRepo = archive.repositories[0] ?? null;
+  const activeRepo = publicRepos[0] ?? null;
 
   return (
     <div>
@@ -45,7 +47,7 @@ export default async function HomePage() {
 
       <ContributionNexus
         days={archive.days}
-        repositories={archive.repositories}
+        repositories={publicRepos}
         availableYears={archive.availableYears}
       />
 
@@ -60,7 +62,9 @@ export default async function HomePage() {
               Selected Projects
             </h2>
             <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
-              Live public repositories ordered by pinned priority and recent push activity.
+              {privateCount > 0
+                ? 'Live public and metadata-only private repositories synced from GitHub.'
+                : 'Live public repositories ordered by pinned priority and recent push activity.'}
             </p>
           </div>
           <Link
@@ -114,7 +118,7 @@ export default async function HomePage() {
 
         <CommitLedger
           commits={archive.commits}
-          repositories={archive.repositories.map((r) => r.slug)}
+          repositories={publicRepos.map((r) => r.slug)}
           initialCount={10}
         />
       </section>

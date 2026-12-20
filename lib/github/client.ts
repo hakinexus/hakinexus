@@ -7,17 +7,91 @@ import type {
 } from '@/types';
 import {
   githubGraphQLResponseSchema,
+  privateRepositoriesGraphQLResponseSchema,
   type ValidatedContributionCollection,
 } from '@/lib/github/schemas';
 import { computeLevel, normalizeLanguageShares } from '@/lib/github/metrics';
+import { mapPrivateRepoMetadata } from '@/lib/github/privacy';
 import { parseConventionalCommit } from '@/lib/format';
 import { getSnapshotArchive } from '@/lib/github/snapshot';
 import { redisGetJson, redisSetJson } from '@/lib/redis';
 
-const CACHE_KEY = 'hakinexus:github:archive:v2';
+const CACHE_KEY = 'hakinexus:github:archive:v3';
 const INSTAGRAM_HANDLE = '@h.hijaz1';
 const INSTAGRAM_URL = 'https://instagram.com/h.hijaz1';
 const CONTACT_EMAIL = 'hakinexsus@gmail.com';
+
+const PRIVATE_REPOS_QUERY = `
+query HakiNexusPrivateMetadata {
+  viewer {
+    login
+    repositories(first: 50, ownerAffiliations: OWNER, privacy: PRIVATE, orderBy: { field: PUSHED_AT, direction: DESC }) {
+      totalCount
+      nodes {
+        name
+        description
+        isPrivate
+        isArchived
+        createdAt
+        pushedAt
+        licenseInfo {
+          spdxId
+          name
+        }
+        repositoryTopics(first: 8) {
+          nodes {
+            topic { name }
+          }
+        }
+        primaryLanguage { name color }
+        languages(first: 8, orderBy: { field: SIZE, direction: DESC }) {
+          edges {
+            size
+            node { name color }
+          }
+        }
+      }
+    }
+  }
+}
+`;
+
+async function fetchPrivateRepoMetadata(
+  token: string,
+  username: string
+): Promise<{ totalCount: number; repos: RepositoryRecord[] }> {
+  try {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'hakinexus-archive',
+      },
+      body: JSON.stringify({ query: PRIVATE_REPOS_QUERY }),
+      next: { revalidate: 300, tags: ['github'] },
+    });
+
+    if (!res.ok) return { totalCount: 0, repos: [] };
+
+    const json = await res.json();
+    const parsed = privateRepositoriesGraphQLResponseSchema.safeParse(json);
+    if (!parsed.success) return { totalCount: 0, repos: [] };
+
+    const { viewer } = parsed.data.data;
+    if (viewer.login.toLowerCase() !== username.toLowerCase()) {
+      return { totalCount: 0, repos: [] };
+    }
+
+    const repos = viewer.repositories.nodes.map((node) => mapPrivateRepoMetadata(node));
+    return {
+      totalCount: viewer.repositories.totalCount,
+      repos,
+    };
+  } catch {
+    return { totalCount: 0, repos: [] };
+  }
+}
 
 function buildGraphQLQuery() {
   const now = new Date();
@@ -49,6 +123,7 @@ function buildGraphQLQuery() {
         repository {
           name
           nameWithOwner
+          isPrivate
         }
         contributions(first: 100) {
           totalCount
@@ -175,7 +250,8 @@ function sanitizeHomepageUrl(url: string | null | undefined): string | undefined
 
 function mergeContributionDays(
   collections: ValidatedContributionCollection[],
-  commits: CommitRecord[]
+  commits: CommitRecord[],
+  publicRepoSlugs: Set<string>
 ): ContributionDay[] {
   const dayMap = new Map<
     string,
@@ -217,11 +293,15 @@ function mergeContributionDays(
 
     for (const item of col.commitContributionsByRepository ?? []) {
       const repoName = item.repository.name.toLowerCase();
+      // Preserve total calendar activity without exposing private repo names in commit breakdown
+      const isPrivateContrib = item.repository.isPrivate === true || !publicRepoSlugs.has(repoName);
       for (const node of item.contributions.nodes ?? []) {
         const date = node.occurredAt.slice(0, 10);
         const entry = ensureDay(date);
         entry.commits += node.commitCount;
-        entry.repos[repoName] = (entry.repos[repoName] ?? 0) + node.commitCount;
+        if (!isPrivateContrib) {
+          entry.repos[repoName] = (entry.repos[repoName] ?? 0) + node.commitCount;
+        }
       }
     }
 
@@ -324,19 +404,22 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
 
   try {
     const { query, years } = buildGraphQLQuery();
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'hakinexus-archive',
-      },
-      body: JSON.stringify({
-        query,
-        variables: { login: username },
+    const [res, privateResult] = await Promise.all([
+      fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'hakinexus-archive',
+        },
+        body: JSON.stringify({
+          query,
+          variables: { login: username },
+        }),
+        next: { revalidate: 300, tags: ['github'] },
       }),
-      next: { revalidate: 300, tags: ['github'] },
-    });
+      fetchPrivateRepoMetadata(token, username),
+    ]);
 
     if (!res.ok) {
       const cached = await redisGetJson<GitHubArchiveData>(CACHE_KEY);
@@ -470,13 +553,19 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
       };
     });
 
+    const publicRepoSlugs = new Set(liveRepositories.map((r) => r.slug));
+    const privateRepositories = privateResult.repos.filter((r) => !publicRepoSlugs.has(r.slug));
+    const allRepositories = [...liveRepositories, ...privateRepositories].sort((a, b) =>
+      b.updatedAt.localeCompare(a.updatedAt)
+    );
+
     // Sort real commits strictly newest first
     allCommits.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 
     const collections = [user.y0, user.y1, user.y2].filter(
       (c): c is ValidatedContributionCollection => Boolean(c)
     );
-    const liveDays = mergeContributionDays(collections, allCommits);
+    const liveDays = mergeContributionDays(collections, allCommits, publicRepoSlugs);
     const languages = normalizeLanguageShares(Array.from(langMap.values()));
 
     const joinedYear = user.createdAt ? Number(user.createdAt.slice(0, 4)) : undefined;
@@ -490,7 +579,7 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
         ? realBio
         : buildFactualStatement(displayName, topLangNames, user.repositories.totalCount);
 
-    const latestRepo = liveRepositories[0];
+    const latestPublicRepo = liveRepositories[0];
     const latestCommit = allCommits[0];
 
     const archive: GitHubArchiveData = {
@@ -510,10 +599,12 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
         followers: user.followers.totalCount,
         following: user.following.totalCount,
         publicRepos: user.repositories.totalCount,
+        privateRepos: privateRepositories.length > 0 ? privateResult.totalCount : 0,
         joinedYear,
         lastSyncedAt: new Date().toISOString(),
-        lastPushAt: latestRepo?.updatedAt ?? latestCommit?.timestamp ?? new Date().toISOString(),
-        lastPushRepo: latestRepo?.fullName ?? `${user.login}`,
+        lastPushAt:
+          latestPublicRepo?.updatedAt ?? latestCommit?.timestamp ?? new Date().toISOString(),
+        lastPushRepo: latestPublicRepo?.fullName ?? `${user.login}`,
         dataSource: 'github-live',
         links: {
           github: `https://github.com/${user.login}`,
@@ -522,7 +613,7 @@ export async function getGitHubArchive(): Promise<GitHubArchiveData> {
         },
       },
       days: liveDays,
-      repositories: liveRepositories,
+      repositories: allRepositories,
       languages,
       commits: allCommits,
       totals: {
@@ -567,10 +658,11 @@ export async function getCommitsForDay(
     return cachedMatches;
   }
 
-  // Otherwise query GitHub GraphQL for commits on that exact UTC date across active repos
+  // Otherwise query GitHub GraphQL for commits on that exact UTC date across active public repos only
+  const publicRepos = archive.repositories.filter((r) => !r.isPrivate);
   const candidateRepos = normalizedFilter
-    ? archive.repositories.filter((r) => r.slug === normalizedFilter).slice(0, 1)
-    : archive.repositories.slice(0, 8);
+    ? publicRepos.filter((r) => r.slug === normalizedFilter).slice(0, 1)
+    : publicRepos.slice(0, 8);
 
   if (candidateRepos.length === 0) return [];
 
@@ -693,6 +785,12 @@ export async function getCommitFiles(
   const token = process.env.GITHUB_TOKEN;
   if (!token) return null;
 
+  const archive = await getGitHubArchive();
+  const isPublic = archive.repositories.some(
+    (r) => !r.isPrivate && r.fullName.toLowerCase() === repoFullName.toLowerCase()
+  );
+  if (!isPublic) return null;
+
   try {
     const res = await fetch(`https://api.github.com/repos/${repoFullName}/commits/${sha}`, {
       headers: {
@@ -737,6 +835,12 @@ export async function getCommitFiles(
 export async function getRepoReadme(repoFullName: string): Promise<string | null> {
   const token = process.env.GITHUB_TOKEN;
   if (!token) return null;
+
+  const archive = await getGitHubArchive();
+  const isPublic = archive.repositories.some(
+    (r) => !r.isPrivate && r.fullName.toLowerCase() === repoFullName.toLowerCase()
+  );
+  if (!isPublic) return null;
 
   try {
     const res = await fetch(`https://api.github.com/repos/${repoFullName}/readme`, {

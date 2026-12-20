@@ -198,9 +198,13 @@ export function HeroSection({ profile }: { profile: ProfileSummary }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium text-[var(--text-muted)]">Public repos</dt>
+                <dt className="text-[11px] font-medium text-[var(--text-muted)]">
+                  {profile.privateRepos && profile.privateRepos > 0 ? 'Repos' : 'Public repos'}
+                </dt>
                 <dd className="mt-1.5 font-mono text-[14px] font-medium text-[var(--text-primary)] tabular">
-                  {profile.publicRepos}
+                  {profile.privateRepos && profile.privateRepos > 0
+                    ? `${profile.publicRepos} + ${profile.privateRepos}`
+                    : profile.publicRepos}
                 </dd>
               </div>
             </dl>

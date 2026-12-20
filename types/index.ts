@@ -81,6 +81,7 @@ export interface RepositoryRecord {
   openIssues: number;
   pinned: boolean;
   archived: boolean;
+  isPrivate?: boolean;
   featuredImage?: string;
   defaultBranch?: string;
   createdAt?: string;
@@ -106,6 +107,7 @@ export interface ProfileSummary {
   followers: number;
   following: number;
   publicRepos: number;
+  privateRepos?: number;
   joinedYear?: number;
   lastSyncedAt: string;
   lastPushAt: string;
